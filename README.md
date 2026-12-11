@@ -1,99 +1,23 @@
-# ♻️ Rutea
+# Rutea
 
-> **A waste-collection microroute planner for Bogotá, built on a custom CVRP solver in Java 21: any locality, live, with containers and door-to-door collection, live replanning and Colombian sanitation regulations as traceable constraints**
+**A waste-collection microroute planner for Bogotá, built on a custom CVRP solver in Java 21.** Any of the
+city's 19 urban localities runs live on its real streets, with containers and door-to-door collection,
+replans when a truck breaks down or a street closes, and treats Colombia's sanitation regulations as
+traceable constraints.
 
-[![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)](https://openjdk.org/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
-[![PostGIS](https://img.shields.io/badge/PostGIS-17--3.5-336791?logo=postgresql)](https://postgis.net/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/YmidOrtega/Rutea/actions/workflows/ci.yml/badge.svg)](https://github.com/YmidOrtega/Rutea/actions/workflows/ci.yml)
-[![CVRPLIB](https://img.shields.io/badge/CVRPLIB-set%20X-8A2BE2)](http://vrp.galgos.inf.puc-rio.br/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-![Suba live, Monday-Wednesday-Friday night shift at 00:28: 248 of 320 containers and 138 of 157 km of door-to-door streets collected, 23 of 28 trucks on route, inside the R02 night window](docs/img/turno-suba.webp)
+<img src="docs/img/turno-suba.webp" alt="Suba live, Monday-Wednesday-Friday night shift at 00:28: 248 of 320 containers and 138 of 157 km of door-to-door streets collected, 23 of 28 trucks on route, inside the R02 night window" width="880" />
 
----
+<sub>Suba live at 00:28 on a Monday-Wednesday-Friday night shift: 248 of 320 containers and 138 of 157 km of
+door-to-door streets collected, 23 of 28 trucks on route, inside the R02 night window.</sub>
 
-## 📖 Overview
-
-**Rutea** decides which vehicle collects which containers and street stretches, and in what order, on Bogotá's real streets (OpenStreetMap), respecting capacity, shifts, waste stream and the regulations of Colombia's public sanitation service. You pick any of the 19 urban localities and one of its four collection slots, and its live operation starts. When something changes (a breakdown, a closed road, an overflowing container), it replans on the fly and broadcasts the new plan to every client over WebSocket.
+> **The streets are real, and so are the 2026 containers of service areas 1, 2 and 4, taken from the operators' public maps. The rest, and every load, are simulated**, and the interface says which is which. Rutea is not connected to any operator's service.
 
 At its core is a **custom CVRP solver** (ALNS) with no dependencies, benchmarked against the public CVRPLIB instances. Everything else (road graph, domain, simulation, API and map) exists so that solver works on a real city and can be seen working.
 
-### Perfect For
-- 🧮 Seeing a vehicle-routing solver measured against the state of the art, not against itself
-- 🗺️ Understanding how a real sanitation service translates into an optimization problem
-- 🚨 Testing how a plan responds to a breakdown, a road closure or an overflow, live
-- 💼 Portfolio showcase bridging environmental engineering and backend development
-
-> ⚠️ **The streets are real, and so are the 2026 containers of service areas 1, 2 and 4, taken from the operators' public maps. The rest, and every load, are simulated**, and the interface says which is which. Rutea is not connected to any operator's service.
-
----
-
-## ✨ Key Features
-
-- 🧠 **Custom CVRP solver** — ALNS (Shaw removal, regret-2, simulated annealing) over a local search that evaluates each move in O(1); pure Java, no optimization libraries
-- ⚡ **Parallel and reproducible** — `alns-x4` runs four searches with fixed seeds; every run has an explicit seed
-- 📏 **Benchmarked on CVRPLIB** — 0.18% average gap on 43 X instances of up to 301 nodes, versus 2.01% for Timefold with its default configuration
-- 🛣️ **Real road graph** — all of Bogotá: 70,728 vertices and 7,407 km of OSM streets with one-way rules, built by a custom PBF reader
-- 🏙️ **Bogotá by service area** — any selection of localities (one, five or all twenty) is planned as one CVRP per service area, solved in parallel
-- 🏠 **Door-to-door collection** — local streets grouped into drivable chunks that become CVRP customers, clipped to the urban land of the city's land-use plan (POT)
-- ⚖️ **Traceable regulations** — every constraint cites its decree and article (`NormRef`) and has a test; anything not verified against the official text is marked `PENDIENTE_VERIFICAR`
-- 🔧 **Live replanning** — breakdowns (R05), road closures and overflowing containers; a breakdown in Suba's busiest slot (1,049 stops, 28 trucks) replans in 46.8 ms at P99
-- 📡 **Simulated fill sensors** — a container that reaches 100% is dispatched automatically
-- 🗄️ **PostgreSQL + PostGIS** — the shift's orders are replayed after a restart and every reported position is stored as a point (R08)
-- 🌙 **The city cleans itself** — React, MapLibre and deck.gl: each street glows sodium when its truck goes by and cools to clean white; a fleet strip shows every compactor's load
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Docker with Compose
-
-### One command
-
-```bash
-git clone https://github.com/YmidOrtega/Rutea.git
-cd Rutea
-docker compose up
-```
-
-The first run downloads Bogotá's road graph, sensitive sites and the operators' containers (verified by SHA-256) and builds the image. Suba's Mon/Wed/Fri night slot is built at startup (22 s on an i5-14400F); any other locality and slot is built the first time you open it.
-
-| Interface | URL |
-|---|---|
-| **Map** | http://localhost:8080 |
-| **REST API** | http://localhost:8080/api |
-| **Live WebSocket** | ws://localhost:8080/ws/live/{locality}/{slot} |
-
-On the map: **En vivo** shows one locality (click another to switch) and its slot (Mon/Wed/Fri or Tue/Thu/Sat, day or night); **Ciudad** plans any selection of localities. In live mode, ▶ starts the shift, the button next to each compactor in the plan sheet breaks it down, clicking a black container reports it as overflowing, and "Cerrar una vía" closes the street you click next.
-
----
-
-## 🌐 REST API
-
-```bash
-# Side loading for Suba (11) and Engativá (10): one plan per service area
-curl 'http://localhost:8080/api/areas?localities=11,10'
-
-# Suba's live plan, Mon/Wed/Fri night: routes, containers, street chunks, sites and sectors
-curl http://localhost:8080/api/live/11/LMVNoche/plan
-
-# Break down a compactor at the current clock time
-curl -X POST http://localhost:8080/api/live/11/LMVNoche/breakdowns \
-  -H 'Content-Type: application/json' -d '{"truck":"C-03"}'
-
-# Play that operation's clock at 240×
-curl -X PUT http://localhost:8080/api/live/11/LMVNoche/clock \
-  -H 'Content-Type: application/json' -d '{"running":true,"speed":240}'
-```
-
-Errors follow RFC 9457. The full contract is in [`docs/api.md`](docs/api.md) (in Spanish), and a test checks it against the code.
-
----
-
-## 📊 Results
+## Measured, not claimed
 
 Every figure comes from the benchmark harness, with instance, seed, time limit and machine (i5-14400F, 16 threads, Java 21). The CSVs are in [`docs/benchmarks/`](docs/benchmarks/).
 
@@ -146,9 +70,75 @@ On the 2026 instance, 60 s, seeds 1–3: `alns-x4` 790.5 km cold and 791.5 km wa
 
 In Suba, door-to-door collects the whole 940.6 t/day at 8.2–8.4 km per tonne; the 2022 container-only plan collected 11.8% of it at 10.2 km/t.
 
----
+## Run it
 
-## 🏗️ Architecture
+Docker with Compose:
+
+```bash
+git clone https://github.com/YmidOrtega/Rutea.git
+cd Rutea
+docker compose up
+```
+
+The first run downloads Bogotá's road graph, sensitive sites and the operators' containers (verified by SHA-256) and builds the image. Suba's Mon/Wed/Fri night slot is built at startup (22 s on an i5-14400F); any other locality and slot is built the first time you open it.
+
+| Interface | URL |
+|---|---|
+| **Map** | http://localhost:8080 |
+| **REST API** | http://localhost:8080/api |
+| **Live WebSocket** | ws://localhost:8080/ws/live/{locality}/{slot} |
+
+On the map: **En vivo** shows one locality (click another to switch) and its slot (Mon/Wed/Fri or Tue/Thu/Sat, day or night); **Ciudad** plans any selection of localities. In live mode, ▶ starts the shift, the button next to each compactor in the plan sheet breaks it down, clicking a black container reports it as overflowing, and "Cerrar una vía" closes the street you click next.
+
+```bash
+# Side loading for Suba (11) and Engativá (10): one plan per service area
+curl 'http://localhost:8080/api/areas?localities=11,10'
+
+# Suba's live plan, Mon/Wed/Fri night: routes, containers, street chunks, sites and sectors
+curl http://localhost:8080/api/live/11/LMVNoche/plan
+
+# Break down a compactor at the current clock time
+curl -X POST http://localhost:8080/api/live/11/LMVNoche/breakdowns \
+  -H 'Content-Type: application/json' -d '{"truck":"C-03"}'
+
+# Play that operation's clock at 240×
+curl -X PUT http://localhost:8080/api/live/11/LMVNoche/clock \
+  -H 'Content-Type: application/json' -d '{"running":true,"speed":240}'
+```
+
+Errors follow RFC 9457. The full contract is in [`docs/api.md`](docs/api.md) (in Spanish), and a test checks it against the code.
+
+## What it implements
+
+**Rutea** decides which vehicle collects which containers and street stretches, and in what order, on Bogotá's real streets (OpenStreetMap), respecting capacity, shifts, waste stream and the regulations of Colombia's public sanitation service. You pick any of the 19 urban localities and one of its four collection slots, and its live operation starts. When something changes (a breakdown, a closed road, an overflowing container), it replans on the fly and broadcasts the new plan to every client over WebSocket.
+
+- **Custom CVRP solver.** ALNS (Shaw removal, regret-2, simulated annealing) over a local search that evaluates each move in O(1); pure Java, no optimization libraries.
+- **Parallel and reproducible.** `alns-x4` runs four searches with fixed seeds; every run has an explicit seed.
+- **Benchmarked on CVRPLIB.** 0.18% average gap on 43 X instances of up to 301 nodes, versus 2.01% for Timefold with its default configuration.
+- **Real road graph.** All of Bogotá: 70,728 vertices and 7,407 km of OSM streets with one-way rules, built by a custom PBF reader.
+- **Bogotá by service area.** Any selection of localities (one, five or all twenty) is planned as one CVRP per service area, solved in parallel.
+- **Door-to-door collection.** Local streets grouped into drivable chunks that become CVRP customers, clipped to the urban land of the city's land-use plan (POT).
+- **Traceable regulations.** Every constraint cites its decree and article (`NormRef`) and has a test; anything not verified against the official text is marked `PENDIENTE_VERIFICAR`.
+- **Live replanning.** Breakdowns (R05), road closures and overflowing containers; a breakdown in Suba's busiest slot (1,049 stops, 28 trucks) replans in 46.8 ms at P99.
+- **Simulated fill sensors.** A container that reaches 100% is dispatched automatically.
+- **PostgreSQL + PostGIS.** The shift's orders are replayed after a restart and every reported position is stored as a point (R08).
+- **The city cleans itself.** React, MapLibre and deck.gl: each street glows sodium when its truck goes by and cools to clean white; a fleet strip shows every compactor's load
+.
+### Regulations as constraints
+
+The rules come from the official texts and are cited in the code. A summary:
+
+| Rule | Source |
+|---|---|
+| Collection between 21:00 and 06:00 in residential areas and by hospitals requires noise mitigation (R02) | Decreto 1077 de 2015 |
+| After a vehicle breakdown, service is restored within 3 hours (R05) | Decreto 1077 de 2015 |
+| No compaction in front of schools, hospitals or care centers (R07) | Decreto 1077 de 2015 |
+| Recyclables travel on a separate route to a sorting station, run by grassroots waste pickers | Decreto 1381 de 2024 |
+| Color code: white, green and black | Resolución 2184 de 2019 |
+
+The details, with articles and links, are in [`docs/normativa.md`](docs/normativa.md) (in Spanish).
+
+## Architecture
 
 A modular monolith: Maven modules with one-way dependencies, deployed as a single process ([ADR 0001](docs/adr/0001-monolito-modular.md)).
 
@@ -180,9 +170,11 @@ A modular monolith: Maven modules with one-way dependencies, deployed as a singl
 
 The solver only receives numbers (distance matrix, demands, capacities). The translation from "waste problem" to "CVRP instance" lives in `rutea-app`, never inside the solver. Inside `rutea-app`, each layer only imports the ones below it, the model does not know Spring, and a test checks both ([ADR 0015](docs/adr/0015-capas-y-herramientas-aparte.md)). Timefold and JMH live separately, in `rutea-bench`; the data extractors and benchmarks, in `rutea-tools`.
 
----
+Pure Java 21 in the solver; Spring Boot 4.1 and WebSocket in the backend; PostgreSQL 17 + PostGIS 3.5 with
+Flyway; React 19, TypeScript, MapLibre GL and deck.gl in the map; Timefold 2.7.1 and JMH only in
+`rutea-bench`, for comparison.
 
-## 🐳 Docker
+## Configuration
 
 `docker compose up` starts three services:
 
@@ -202,9 +194,7 @@ The solver only receives numbers (distance matrix, demands, capacities). The tra
 | `SPRING_PROFILES_ACTIVE` | `postgres` | Persistence in PostgreSQL |
 | `RUTEA_DB_URL` | `jdbc:postgresql://db:5432/rutea` | Database connection |
 
----
-
-## 💻 Development
+## Development
 
 Requirements: JDK 21, Maven 3.9+ (or the `./mvnw` wrapper), Node.js 22+ and pnpm 11 (the exact version is in `packageManager`).
 
@@ -220,9 +210,23 @@ pnpm demo:data                         # regenerate the demo plan with the real 
 
 Without the API, `pnpm dev` replays the static plan on its own. The full list of commands, including the harness and every benchmark, is in [`AGENTS.md`](AGENTS.md#comandos).
 
----
+## Testing
 
-## 📁 Project Structure
+```bash
+# Everything
+./mvnw verify
+
+# The solver only
+./mvnw -pl rutea-solver test
+
+# Benchmark harness → rutea-solver/target/benchmarks/*.csv
+./mvnw -pl rutea-solver compile exec:java \
+  -Dexec.args="data/cvrplib/X --solver alns-x4 --seed 1 --time-limit 60"
+```
+
+More than 300 test methods. Every new solver passes `SolverContractTest`: feasible solutions on every instance in `data/cvrplib`. The `Evaluator` is the single source of truth for cost, and its tests reproduce the published cost of every BKS. Every regulatory rule has a test that cites it by name.
+
+## Project layout
 
 ```
 Rutea/
@@ -246,73 +250,7 @@ Rutea/
 └── compose.yaml
 ```
 
----
-
-## 🧪 Testing
-
-```bash
-# Everything
-./mvnw verify
-
-# The solver only
-./mvnw -pl rutea-solver test
-
-# Benchmark harness → rutea-solver/target/benchmarks/*.csv
-./mvnw -pl rutea-solver compile exec:java \
-  -Dexec.args="data/cvrplib/X --solver alns-x4 --seed 1 --time-limit 60"
-```
-
-More than 300 test methods. Every new solver passes `SolverContractTest`: feasible solutions on every instance in `data/cvrplib`. The `Evaluator` is the single source of truth for cost, and its tests reproduce the published cost of every BKS. Every regulatory rule has a test that cites it by name.
-
----
-
-## ⚖️ Regulations
-
-The rules come from the official texts and are cited in the code. A summary:
-
-| Rule | Source |
-|---|---|
-| Collection between 21:00 and 06:00 in residential areas and by hospitals requires noise mitigation (R02) | Decreto 1077 de 2015 |
-| After a vehicle breakdown, service is restored within 3 hours (R05) | Decreto 1077 de 2015 |
-| No compaction in front of schools, hospitals or care centers (R07) | Decreto 1077 de 2015 |
-| Recyclables travel on a separate route to a sorting station, run by grassroots waste pickers | Decreto 1381 de 2024 |
-| Color code: white, green and black | Resolución 2184 de 2019 |
-
-The details, with articles and links, are in [`docs/normativa.md`](docs/normativa.md) (in Spanish).
-
----
-
-## 🔧 Technologies
-
-| Layer | Technology |
-|---|---|
-| Solver | Pure Java 21, no dependencies |
-| Backend | Spring Boot 4.1, WebSocket |
-| Persistence | PostgreSQL 17 + PostGIS 3.5, Flyway |
-| Frontend | React 19, TypeScript, Vite, MapLibre GL, deck.gl |
-| Data | OpenStreetMap, CVRPLIB |
-| Comparison | Timefold 2.7.1, JMH (only in `rutea-bench`) |
-| Testing | JUnit, AssertJ |
-
----
-
-## 🗺️ Status
-
-- [x] F0 — Foundations: an evaluator that reproduces every BKS, and a harness that writes CSVs
-- [x] F1 — First solver: local search with a 3.43% gap for n ≤ 200
-- [x] F2 — Metaheuristics and parallelism: ALNS with a 0.18% gap in 60 s
-- [x] F3 — Real map: all of Suba on OSM streets
-- [x] F4 — Domain constraints: 20.5% fewer km than the best sweep
-- [x] F5 — Real-time operation: breakdowns, closures, overflows and sensors
-- [x] F6 — Product and release: one `docker compose up`, a stable API and a contract test
-- [x] F7 — Bogotá by service area: any selection of localities, with the operators' real containers
-- [x] F8 — Live per locality, with door-to-door: 76 of 76 slots feasible
-
-Each phase and its closing criterion are described in [`docs/roadmap.md`](docs/roadmap.md) (in Spanish).
-
----
-
-## 📚 Documentation
+## Documentation
 
 The documentation is written in Spanish.
 
@@ -324,19 +262,15 @@ The documentation is written in Spanish.
 | [`docs/normativa.md`](docs/normativa.md) | Every rule with its decree, article and source |
 | [`docs/datos.md`](docs/datos.md) | Where each figure for the pilot area comes from |
 | [`docs/diseno.md`](docs/diseno.md) | Visual identity, tokens and map components |
-| [`docs/roadmap.md`](docs/roadmap.md) | Phases, closing criteria and measured results |
+| [`docs/roadmap.md`](docs/roadmap.md) | Phases F0–F8, their closing criteria and measured results |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
 | [`data/cvrplib/README.md`](data/cvrplib/README.md) | Instances, BKS and their origin |
 
----
-
-## 📄 License
+## License
 
 MIT License — see [LICENSE](LICENSE) for details. The CVRPLIB instances keep their own license ([`data/cvrplib/LICENSE-PyVRP-Instances`](data/cvrplib/LICENSE-PyVRP-Instances)), and the OpenStreetMap data is © OpenStreetMap contributors under the ODbL.
 
----
-
-## 🙏 Acknowledgments
+Credits:
 
 - **Uchoa et al. (2017)** and **CVRPLIB** for the X instance set; copy taken from [PyVRP/Instances](https://github.com/PyVRP/Instances) (MIT)
 - **OpenStreetMap contributors** for Bogotá's streets
@@ -345,15 +279,12 @@ MIT License — see [LICENSE](LICENSE) for details. The CVRPLIB instances keep t
 
 ---
 
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/engine-plate-dark.svg" />
+  <img src="docs/img/engine-plate-light.svg" alt="Engine plate: Rutea, handbuilt by Ymid Ortega, CVRP, ALNS in pure Java 21, Bogotá on OSM, since 2026. Its serial number is the best known solution of CVRPLIB instance X-n101-k25: 26 routes with a cost of 27,591" width="880" />
+</picture>
 
-**Built with ☕ Java and ♻️ Environmental Engineering**
-
-**by [Ymid Ortega](https://github.com/YmidOrtega)**
-
-[![GitHub](https://img.shields.io/badge/GitHub-YmidOrtega-181717?logo=github)](https://github.com/YmidOrtega)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?logo=linkedin)](https://linkedin.com/in/ymidortega)
-
-*If you found this project useful, consider giving it a ⭐!*
-
-</div>
+<sub>The serial number is the best known solution of CVRPLIB instance X-n101-k25, route by route, as
+published by Uchoa et al. The `Evaluator` reproduces its cost of 27,591 to the unit, and
+[`EvaluatorTest`](rutea-solver/src/test/java/me/ymid/rutea/solver/EvaluatorTest.java) checks it. By
+[Ymid Ortega](https://github.com/YmidOrtega).</sub>
