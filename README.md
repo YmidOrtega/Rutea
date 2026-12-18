@@ -280,11 +280,11 @@ Credits:
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/engine-plate-dark.svg" />
-  <img src="docs/img/engine-plate-light.svg" alt="Engine plate: Rutea, handbuilt by Ymid Ortega, CVRP, ALNS in pure Java 21, Bogotá on OSM, since 2026. Its serial number is the best known solution of CVRPLIB instance X-n101-k25: 26 routes with a cost of 27,591" width="880" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/seal-dark.svg" />
+  <img src="docs/img/seal-light.svg" alt="Seal: Rutea, handbuilt by Ymid, CVRP, ALNS in pure Java 21, Bogotá on OSM, since 2026. Its serial number is the best known solution of CVRPLIB instance X-n101-k25: 26 routes with a cost of 27,591" width="880" />
 </picture>
 
 <sub>The serial number is the best known solution of CVRPLIB instance X-n101-k25, route by route, as
 published by Uchoa et al. The `Evaluator` reproduces its cost of 27,591 to the unit, and
-[`EvaluatorTest`](rutea-solver/src/test/java/me/ymid/rutea/solver/EvaluatorTest.java) checks it. By
-[Ymid Ortega](https://github.com/YmidOrtega).</sub>
+[`EvaluatorTest`](rutea-solver/src/test/java/me/ymid/rutea/solver/EvaluatorTest.java) checks it.
+Each tick of the ring is a stop, longer as its number grows; each gap, a new truck. By [Ymid Ortega](https://github.com/YmidOrtega).</sub>
