@@ -14,7 +14,7 @@ Duraciones orientativas, trabajando unas 10 horas por semana.
 | F5 | Operación en tiempo real | Completa |
 | F6 | Producto y publicación | Completa |
 | F7 | Bogotá por ASE | Completa |
-| F8 | En vivo por localidad, con puerta a puerta | **En curso** |
+| F8 | En vivo por localidad, con puerta a puerta | Completa |
 
 ## F0 — Fundamentos (1–2 semanas)
 

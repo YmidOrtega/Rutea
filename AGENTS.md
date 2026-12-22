@@ -20,7 +20,7 @@ Autor: Yamid Ortega (ingeniero ambiental y desarrollador backend). El proyecto u
 
 ## Estructura del repo
 
-Estructura objetivo. Los módulos se crean a medida que avanzan las fases; hoy existen `docs/`, `data/`, `docker/`, `rutea-solver/`, `rutea-domain/`, `rutea-geo/`, `rutea-sim/`, `rutea-app/`, `rutea-bench/`, `rutea-tools/` y `web/`.
+Módulos y carpetas principales:
 
 ```
 rutea/
@@ -60,7 +60,7 @@ La traducción "problema de residuos → instancia CVRP" vive en `rutea-app` (pa
 
 ## Comandos
 
-Comandos previstos; se activan cuando exista cada módulo. Actualiza esta sección si cambian.
+Actualiza esta sección si cambian los comandos.
 
 ```bash
 docker compose up                            # todo: datos de Suba y de Bogotá (releases verificados por SHA-256), PostGIS y la app con el mapa en http://localhost:8080
