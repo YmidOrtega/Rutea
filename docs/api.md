@@ -25,6 +25,7 @@ Todo error sale en [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (`applicat
 | Estado | Cuándo |
 |---|---|
 | 400 | JSON mal formado, un campo o parámetro que falta o con otro tipo, una localidad que no existe o rural en la operación en vivo, una franja que no existe, o una orden que la operación no admite (camión o contenedor que no existe, hora fuera del turno, punto lejos de una calle, velocidad fuera de 0–3.600×) |
+| 403 | Petición de otro sitio web, o para un host que no es `localhost`, `127.0.0.1` ni `[::1]` |
 | 404 | Ruta que no existe |
 | 405 | Método que la ruta no admite; `detail` dice cuáles admite |
 | 415 | Cuerpo que no viene como `application/json` |
