@@ -33,6 +33,7 @@ public class CityPlans {
     static final int CACHED = 8;
 
     private final BogotaData data;
+    private final PlanningGate gate = new PlanningGate();
     private final Map<List<Integer>, FutureTask<SelectionPlan>> plans = new LinkedHashMap<>(16, 0.75f, true) {
 
         private static final long serialVersionUID = 1L;
@@ -50,6 +51,7 @@ public class CityPlans {
     /**
      * @throws IllegalArgumentException si no hay localidades o un número no es de una localidad
      * @throws BogotaData.DataMissingException si falta el grafo, los sitios o el extracto de un operador
+     * @throws PlanningGate.SupersededException si llegó otra selección antes de empezar a planificar esta
      */
     public SelectionPlan plan(Collection<Integer> numbers) {
         List<Locality> selection = selection(numbers);
@@ -60,13 +62,13 @@ public class CityPlans {
             BogotaData.Loaded loaded = data.get();
             task = plans.get(key);
             if (task == null) {
-                task = new FutureTask<>(() -> {
+                task = new FutureTask<>(() -> gate.run(() -> {
                     CityPlanner.Plan plan = CityPlanner.plan(loaded.graph(), loaded.real(), loaded.sites(), selection,
                             SideLoading.MEAN_FILL, AreaPlanner.DEFAULT_SEED, AreaPlanner.ITERATIONS, true);
                     LOG.info("Plan de las localidades {}: {} instancias en {} ms", key, plan.areas().size(),
                             plan.nanos() / 1_000_000);
                     return SelectionPlan.of(selection, plan);
-                });
+                }));
                 plans.put(key, task);
                 mine = true;
             }

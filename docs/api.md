@@ -29,7 +29,7 @@ Todo error sale en [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (`applicat
 | 404 | Ruta que no existe |
 | 405 | Método que la ruta no admite; `detail` dice cuáles admite |
 | 415 | Cuerpo que no viene como `application/json` |
-| 503 | Faltan los datos de OSM o de los operadores; `detail` dice cuál falta y con qué comando se genera |
+| 503 | Faltan los datos de OSM o de los operadores; `detail` dice cuál falta y con qué comando se genera. También si llegó una petición de plan más nueva antes de empezar esta |
 
 ## REST
 
@@ -56,7 +56,7 @@ Sin `atSeconds`, una orden ocurre a la hora del reloj de su operación.
 
 `GET /api/areas` recibe las localidades por su número oficial, separadas por coma, en cualquier orden y aunque se repitan. Cada ASE con al menos una elegida responde con un plan por turno de cargue lateral, con R02, R03, R04 y R07 revisadas. Semilla e iteraciones son fijas (7 y 2.000), así que una selección da siempre el mismo plan.
 
-La primera vez, una selección tarda lo que tarda planificarla. El servidor guarda las últimas 8 selecciones, y dos clientes que piden la misma a la vez esperan un solo cálculo. Las respuestas en JSON van comprimidas con gzip si el cliente lo acepta.
+La primera vez, una selección tarda lo que tarda planificarla. El servidor guarda las últimas 8 selecciones, y dos clientes que piden la misma a la vez esperan un solo cálculo. Se planifica una selección a la vez y espera solo la más nueva: la que se queda sin turno responde 503. Las respuestas en JSON van comprimidas con gzip si el cliente lo acepta.
 
 Medido en la app (2026-10-29; i5-14400F, 16 hilos, Java 21.0.12, primera petición después de arrancar):
 

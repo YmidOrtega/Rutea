@@ -39,6 +39,7 @@ public class OperationsService {
 
     private final BogotaData data;
     private final OperationLog log;
+    private final PlanningGate gate = new PlanningGate();
     private final boolean warmUp;
     private final ApplicationEventPublisher updates;
     private final Map<LiveKey, FutureTask<LiveSession>> sessions = new LinkedHashMap<>(16, 0.75f, true) {
@@ -136,6 +137,8 @@ public class OperationsService {
                 LOG.info("{} lista: {} rutas", FIRST.code(), session(FIRST).plan().routes().size());
             } catch (BogotaData.DataMissingException e) {
                 LOG.warn("Sin operación en vivo hasta que existan los datos: {}", e.getMessage());
+            } catch (PlanningGate.SupersededException e) {
+                LOG.info("{} no se armó al arrancar: se pidió otra operación antes", FIRST.code());
             }
         });
     }
@@ -145,6 +148,7 @@ public class OperationsService {
      * vez esperan un solo cálculo.
      *
      * @throws BogotaData.DataMissingException si faltan los datos de Bogotá
+     * @throws PlanningGate.SupersededException si se pidió otra operación antes de empezar a armar esta
      */
     LiveSession session(LiveKey key) {
         FutureTask<LiveSession> task;
@@ -153,12 +157,12 @@ public class OperationsService {
             task = sessions.get(key);
             if (task == null) {
                 BogotaData.Loaded loaded = data.get();
-                task = new FutureTask<>(() -> {
+                task = new FutureTask<>(() -> gate.run(() -> {
                     long start = System.nanoTime();
                     LiveSession session = LiveSession.start(key, loaded, log);
                     LOG.info("Operación {} armada en {} ms", key.code(), (System.nanoTime() - start) / 1_000_000);
                     return session;
-                });
+                }));
                 sessions.put(key, task);
                 mine = true;
             }

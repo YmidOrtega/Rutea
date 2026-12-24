@@ -22,6 +22,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import me.ymid.rutea.app.application.BogotaData;
+import me.ymid.rutea.app.application.PlanningGate;
 import tools.jackson.core.JacksonException;
 
 /**
@@ -38,6 +39,11 @@ class ApiErrors extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BogotaData.DataMissingException.class)
     ProblemDetail missing(BogotaData.DataMissingException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+    }
+
+    @ExceptionHandler(PlanningGate.SupersededException.class)
+    ProblemDetail superseded(PlanningGate.SupersededException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
