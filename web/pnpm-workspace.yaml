@@ -4,3 +4,7 @@ minimumReleaseAge: 10080
 # Falla si una versión llega con menos garantías de publicación que las anteriores,
 # la señal típica de una cuenta comprometida.
 trustPolicy: no-downgrade
+
+# loaders.gl fija fflate 0.7.4, que entra en un bucle infinito con un ZIP64 malformado (GHSA-px8p-9vwx-vf98).
+overrides:
+  fflate@0.7.4: 0.7.5

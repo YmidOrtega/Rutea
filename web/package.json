@@ -15,24 +15,24 @@
     "demo:data": "cd .. && ./mvnw -q -pl rutea-tools -am compile exec:java@demo-plan"
   },
   "dependencies": {
-    "@deck.gl/core": "^9.4.0",
-    "@deck.gl/geo-layers": "^9.4.0",
-    "@deck.gl/layers": "^9.4.0",
-    "@deck.gl/maplibre": "^9.4.0",
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/geo-layers": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/maplibre": "^9.4.2",
     "@fontsource-variable/martian-mono": "5.3.0",
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
-    "maplibre-gl": "^6.15.0",
+    "maplibre-gl": "^6.22.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-map-gl": "^8.1.3"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.2",
-    "oxlint": "^1.87.0",
+    "oxlint": "^1.98.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.4.4"
   }
 }
