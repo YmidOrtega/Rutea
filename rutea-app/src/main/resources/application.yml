@@ -9,6 +9,8 @@ spring:
 
 server:
   port: 8080
+  # No pide clave: solo atiende a este equipo. En el contenedor escucha en todas y compose.yaml publica en 127.0.0.1.
+  address: 127.0.0.1
   # El plan de Suba pesa 1,8 MB y el de las 20 localidades 4,3 MB; el WebSocket no pasa por aquí.
   compression:
     enabled: true

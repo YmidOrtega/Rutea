@@ -28,5 +28,6 @@ RUN useradd --system --uid 10001 rutea
 WORKDIR /app
 COPY --from=app /src/rutea-app/target/rutea-app-exec.jar rutea-app.jar
 USER rutea
+ENV SERVER_ADDRESS=0.0.0.0
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "rutea-app.jar"]

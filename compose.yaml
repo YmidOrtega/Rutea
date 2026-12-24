@@ -47,7 +47,8 @@ services:
     volumes:
       - osm:/data:ro
     ports:
-      - "8080:8080"
+      # Sin 127.0.0.1, Docker lo abre a toda la red y se salta el cortafuegos del equipo.
+      - "127.0.0.1:8080:8080"
 
 volumes:
   osm:
