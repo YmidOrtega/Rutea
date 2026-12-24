@@ -16,3 +16,12 @@ updates:
     # Igual que minimumReleaseAge en web/pnpm-workspace.yaml
     cooldown:
       default-days: 7
+  # Las imágenes van fijadas por digest: sin esto dejarían de recibir parches.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
