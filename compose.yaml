@@ -19,7 +19,7 @@ services:
 
   # Las órdenes de cada turno y las posiciones transmitidas (R08). Solo la app la ve: no publica su puerto.
   db:
-    image: postgis/postgis:17-3.5@sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6
+    image: postgis/postgis:18-3.7@sha256:5444531ee802df86c55f9c9b36f95b1c56b99768278c48105e9e927fe8359a7a
     environment:
       POSTGRES_DB: rutea
       POSTGRES_USER: rutea
